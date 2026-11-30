@@ -140,7 +140,7 @@ def summary_keys(df, keys=None):
     temp = df[subset].map(lambda x: tuple(x) if isinstance(x, list) else x)
     mask = ~temp.duplicated()
     
-    return df.loc[mask, output_cols].dropna(axis=1, how="all").copy()
+    return df.loc[mask, output_cols].dropna(axis=1, how="all").reset_index(drop=True).copy()
 
 if __name__ == '__main__':
     import mteresa as mts
