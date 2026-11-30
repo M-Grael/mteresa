@@ -86,6 +86,7 @@ def summary_events(
     if events_to_keep is not None:
         df_filtered = df_filtered[
             df_filtered[event_column].isin(events_to_keep)
+
         ]
     elif events_to_drop is not None:
         df_filtered = df_filtered[
@@ -109,40 +110,37 @@ def summary_events(
 
     return pivoted.rename_axis(None, axis=1).reset_index()
 
-
-import re
-
-
-import re
-
 def summary_keys(df, keys=None):
+    """Returns dataframe with values stored in MED-PC keys only. Exclude events and timestamps"""
     if isinstance(keys, str):
         keys = [keys]
-        
+
     letters = "a-z" if keys is None else "".join(re.escape(k) for k in keys)
-    
+
     if not letters:
         return df.iloc[:, 0:0].copy()
-        
-    pattern = rf'^[{letters}](_|$)'
-    columns = [c for c in df.columns if re.match(pattern, c)]
-    
-    # Define apenas as colunas de 1 letra (ex: 'a', 'b') para checar duplicatas
-    
-    
-    key_cols = [c for c in columns if len(c) == 1]
 
-    # session_columns = [c for c in df.columns if c is in ['']]
-    subset = key_cols or columns
+    pattern = rf"^[{letters}](_|$)"
+    key_named_columns = [c for c in df.columns if re.match(pattern, c)]
+
+    session_cols_list = ['session_id', 'session', 'subject', 'start_date', 'end_date', 'start_time',
+                        'end_time', 'msn', 'experiment', 'group', 'box', 'duration']
     
+    session_columns = [c for c in df.columns if c in session_cols_list]
+
+    output_cols = list(dict.fromkeys(session_columns + key_named_columns))
+
+    key_cols = [c for c in key_named_columns if len(c) == 1]
+
+    subset = key_cols or key_named_columns or session_columns
+
     if not subset:
-        return df[columns].copy()
+        return df[output_cols].copy()
 
-    # Converte listas para tuplas temporariamente apenas para checar duplicatas
     temp = df[subset].map(lambda x: tuple(x) if isinstance(x, list) else x)
     mask = ~temp.duplicated()
     
-    return df.loc[mask, columns].copy()
+    return df.loc[mask, output_cols].dropna(axis=1, how="all").copy()
 
 if __name__ == '__main__':
     import mteresa as mts
