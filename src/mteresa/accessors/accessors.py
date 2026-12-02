@@ -1,6 +1,6 @@
 import pandas as pd
 from mteresa.utils.validation import validate_df as _validate_df
-from mteresa.utils.data_handling import filter_events as _filter_events
+from mteresa.utils.events_manipulation import filter_events as _filter_events
 from mteresa.utils.data_handling import summary_events as _summary_events
 from mteresa.utils.data_handling import summary_keys as _summary_keys
 from mteresa.analysis.peak_deviation_analysis import peak_deviation_analysis as _peak_deviation_analysis
