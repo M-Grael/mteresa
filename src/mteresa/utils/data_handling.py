@@ -62,7 +62,16 @@ def summary_events(
     if prefix is not None:
         pivoted = pivoted.add_prefix(prefix=prefix)
 
-    return pivoted.rename_axis(None, axis=1).reset_index()
+    pivoted = pivoted.rename_axis(None, axis=1).reset_index()
+
+    columns = df.columns.values
+    import re
+    pattern = r'^(?![a-zA-Z](?:_|$))(?!(?:timestamp|event_type|event_alias)$).+'
+    session_columns = [c for c in columns if re.match(pattern, c)]
+    session_df = df[session_columns]
+
+    final_summary = pd.merge(session_df, pivoted, on=session_id_column)
+    return final_summary
 
 def summary_keys(df, keys=None):
     """Returns dataframe with values stored in MED-PC keys only. Exclude events and timestamps"""
@@ -103,6 +112,6 @@ if __name__ == '__main__':
                         guess_event=True, guess_session=True)
 
     print(df.columns.values)
-    summary = summary_keys(df)
+    summary = summary_events(df)
     print(summary.info())
     print(summary.head())
