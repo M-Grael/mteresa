@@ -65,7 +65,6 @@ def summary_events(
     pivoted = pivoted.rename_axis(None, axis=1).reset_index()
 
     columns = df.columns.values
-    import re
     pattern = r'^(?![a-zA-Z](?:_|$))(?!(?:timestamp|event_type|event_alias)$).+'
     session_columns = [c for c in columns if re.match(pattern, c)]
     session_df = df[session_columns]
@@ -86,10 +85,9 @@ def summary_keys(df, keys=None):
     pattern = rf"^[{letters}](_|$)"
     key_named_columns = [c for c in df.columns if re.match(pattern, c)]
 
-    session_cols_list = ['session_id', 'session', 'subject', 'start_date', 'end_date', 'start_time',
-                        'end_time', 'msn', 'experiment', 'group', 'box', 'duration']
-    
-    session_columns = [c for c in df.columns if c in session_cols_list]
+    columns = df.columns.values
+    pattern = r'^(?![a-zA-Z](?:_|$))(?!(?:timestamp|event_type|event_alias)$).+'
+    session_columns = [c for c in columns if re.match(pattern, c)]
 
     output_cols = list(dict.fromkeys(session_columns + key_named_columns))
 
@@ -112,6 +110,6 @@ if __name__ == '__main__':
                         guess_event=True, guess_session=True)
 
     print(df.columns.values)
-    summary = summary_events(df)
+    summary = summary_keys(df)
     print(summary.info())
     print(summary.head())
