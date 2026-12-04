@@ -70,7 +70,7 @@ def summary_events(
     session_df = df[session_columns]
 
     final_summary = pd.merge(session_df, pivoted, on=session_id_column)
-    return final_summary
+    return final_summary.drop_duplicates()
 
 def summary_keys(df, keys=None):
     """Returns dataframe with values stored in MED-PC keys only. Exclude events and timestamps"""
