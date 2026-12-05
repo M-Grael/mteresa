@@ -267,6 +267,14 @@ class BiExponentialRefractoryModel:
             refractory_period_column.lower() if refractory_period_column else None
         )
 
+        columns_filter = [self.timestamp_column, self.subject_column, self.grouping_column,
+                   self.event_column, self.session_index, self.irt_column,
+                   self.refractory_period_column]
+
+        df_filter_cols = [col for col in df.columns.values if col in columns_filter]
+        df = df[df_filter_cols]
+        
+
         if self.irt_column is None and self.timestamp_column is None:
             raise ValueError("Provide either timestamp_column or irt_column.")
 
@@ -296,8 +304,7 @@ class BiExponentialRefractoryModel:
         if self.refractory_period_column is not None:
             _require(df, [self.refractory_period_column], 'refractory_period_column')
             df['d'] = df[self.refractory_period_column].astype(float)
-        elif 'd' not in df.columns:
-            # If no column is given and 'd' does not exist, assume 0.0
+        else:
             df['d'] = 0.0
 
         self.df = df
